@@ -1,22 +1,22 @@
 <p align="center">
-  <a href="https://www.piloterr.com"><img src="images/banner.png" alt="The Hindu Scraper API by Piloterr – scrape The Hindu data as JSON" width="100%"></a>
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=thehindu-scraper"><img src="images/banner.png" alt="The Hindu Scraper API by Piloterr – scrape The Hindu data as JSON" width="100%"></a>
 </p>
 
 # The Hindu Scraper API
 
-[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=thehindu-scraper) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 The **Piloterr The Hindu Scraper API** lets you extract public data from The Hindu as **clean, structured JSON** — no proxies, headless browsers or HTML parsing to maintain. Endpoints available in production:
 
-- **The Hindu Article API** — Read one The Hindu story: headline, byline, timestamps, and paragraphs.
-- **The Hindu Search API** — List The Hindu stories from the front page, a section URL, or a keyword.
+- **The Hindu Article API** — Get the headline, summary, byline, dates and text of a story from The Hindu, an Indian English daily, from its URL, for news monitoring.
+- **The Hindu Search API** — List stories from the front page or a section of The Hindu, an Indian English daily, or filter them by keyword, with titles and URLs.
 
 Use it for media monitoring, news aggregation, sentiment analysis, market intelligence or grounding LLM answers with fresh articles.
 
 | Endpoint | Path | Credits | What you get |
 |---|---|---|---|
-| [The Hindu Article API](#the-hindu-article-api) | `/v2/thehindu/article` | 100 | Read one The Hindu story |
-| [The Hindu Search API](#the-hindu-search-api) | `/v2/thehindu/search` | 100 | List The Hindu stories from the front page, a section URL, or a keyword. |
+| [The Hindu Article API](#the-hindu-article-api) | `/v2/thehindu/article` | 100 | Get the headline, summary, byline, dates and text of a story from The Hindu, an Indian English daily, from its URL, for news monitoring. |
+| [The Hindu Search API](#the-hindu-search-api) | `/v2/thehindu/search` | 100 | List stories from the front page or a section of The Hindu, an Indian English daily, or filter them by keyword, with titles and URLs. |
 
 ## Table of contents
 
@@ -33,7 +33,7 @@ Use it for media monitoring, news aggregation, sentiment analysis, market intell
 
 ## How it works
 
-1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com).
+1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=thehindu-scraper).
 2. **Send a `GET` (or `POST`) request** to `https://api.piloterr.com/v2/...` with the header `x-api-key: YOUR_API_KEY`.
 3. **Receive structured JSON** — Piloterr handles rendering, proxies, retries and parsing.
 
@@ -47,7 +47,7 @@ pip install requests        # Python
 
 ## The Hindu Article API
 
-Read one The Hindu story: headline, byline, timestamps, and paragraphs.
+Get the headline, summary, byline, dates and text of a story from The Hindu, an Indian English daily, from its URL, for news monitoring.
 
 `GET | POST https://api.piloterr.com/v2/thehindu/article` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -55,7 +55,7 @@ Read one The Hindu story: headline, byline, timestamps, and paragraphs.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | ✅ | The Hindu article URL from search. |
+| `query` | string | ✅ | Full URL of a story on thehindu.com, such as a url value returned by The Hindu Search. |
 
 ### Python example
 
@@ -68,7 +68,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/thehindu/article",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://www.thehindu.com/infographics/2026-12-03/disability-questions-in-indian-census-history-rpwd-act/index.html",
+        "query": "https://www.thehindu.com/news/international/from-siege-to-open-attack-trumps-actions-against-cuba/article71865801.ece",
     },
     timeout=120,
 )
@@ -84,13 +84,17 @@ print(json.dumps(data, indent=2, ensure_ascii=False)[:2000])
 type TheHinduArticle = {
   url?: string;
   title?: string;
+  authors?: string[];
+  section?: string;
   image_url?: string;
   paragraphs?: string[];
+  updated_at?: string;
   description?: string;
+  published_at?: string;
 };
 
 const params = new URLSearchParams({
-  "query": "https://www.thehindu.com/infographics/2026-12-03/disability-questions-in-indian-census-history-rpwd-act/index.html",
+  "query": "https://www.thehindu.com/news/international/from-siege-to-open-attack-trumps-actions-against-cuba/article71865801.ece",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/thehindu/article?${params}`, {
@@ -111,7 +115,7 @@ POST https://api.piloterr.com/v2/thehindu/article
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://www.thehindu.com/infographics/2026-12-03/disability-questions-in-indian-census-history-rpwd-act/index.html"}
+{"query": "https://www.thehindu.com/news/international/from-siege-to-open-attack-trumps-actions-against-cuba/article71865801.ece"}
 ```
 </details>
 
@@ -121,14 +125,20 @@ Example response from the API reference, abridged — real values depend on the 
 
 ```json
 {
-  "url": "https://www.thehindu.com/infographics/2026-12-03/disability-questions-in-indian-census-history-rpwd-act/index.html",
-  "title": "Disability question in Indian Census: History, disabilities in RPwD Act 2016 and more",
-  "image_url": "https://www.thehindu.com/incoming/71767777-heroimagejpeg",
-  "paragraphs": [
-    "In 1872, the first census of India asked a question on disability — the number of males and females, blind, deaf, dumb, insane, idiots, o…",
-    "A version of the question repeated in several censuses since then. The words changed slightly every time, but the question did not; it tr…"
+  "url": "https://www.thehindu.com/news/national/sheikh-hasina-returns-to-bangladesh-border-petrapole-december-28-2026/article71864186.ece",
+  "title": "Sheikh Hasina denied entry into Bangladesh as she attempts to return two years after fleeing to India",
+  "authors": [
+    "example"
   ],
-  "description": "Disability questions in Indian Census: On World Disability Day, trace the history of disability questions in Census forms, proposed quest…"
+  "section": "India",
+  "image_url": "https://th-i.thgim.com/public/incoming/etrjmn/article71864200.ece/alternates/LANDSCAPE_1200/2026-12-28T061305Z_2122109963_RC2TGPA7AZTQ_RT…",
+  "paragraphs": [
+    "Updated - December 28, 2026 01:14 pm IST - Petrapole, West Bengal",
+    "Ousted Bangladeshi Prime Minister Sheikh Hasina arrives at the Petrapole land port border crossing with Bangladesh amid tightened securit…"
+  ],
+  "updated_at": "2026-12-28T13:14:39+05:30",
+  "description": "Sheikh Hasina returns to Bangladesh via Petrapole after years in India, claiming political persecution and demanding democracy restoration.",
+  "published_at": "2026-12-28T12:18:35+05:30"
 }
 ```
 
@@ -136,15 +146,19 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `url` | string |  |
-| `title` | string |  |
-| `image_url` | string |  |
-| `paragraphs` | string[] |  |
-| `description` | string |  |
+| `url` | string | URL of the story. |
+| `title` | string | Headline of the story. |
+| `authors` | string[] | Byline of the story. |
+| `section` | string | Section of the newspaper. |
+| `image_url` | string | URL of the main image. |
+| `paragraphs` | string[] | Text of the page in reading order, one string per paragraph. |
+| `updated_at` | string | Last update date and time, ISO 8601. |
+| `description` | string | Short summary published with the story. |
+| `published_at` | string | Publication date and time, ISO 8601. |
 
 ## The Hindu Search API
 
-List The Hindu stories from the front page, a section URL, or a keyword.
+List stories from the front page or a section of The Hindu, an Indian English daily, or filter them by keyword, with titles and URLs.
 
 `GET | POST https://api.piloterr.com/v2/thehindu/search` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -152,8 +166,8 @@ List The Hindu stories from the front page, a section URL, or a keyword.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | — | Keyword, a The Hindu URL, or empty for the front page. |
-| `page` | number | — | Page number. Starts at 1. |
+| `query` | string | — | Keyword that filters the front page titles, or the URL of a section page on thehindu.com. Empty for the front page. |
+| `page` | number | — | Page of the list, 20 stories each. Starts at 1. |
 
 ### Python example
 
@@ -166,7 +180,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/thehindu/search",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://www.thehindu.com",
+        "query": "https://www.thehindu.com/news/national/",
     },
     timeout=120,
 )
@@ -183,7 +197,6 @@ type TheHinduSearch = {
   results?: {
     url?: string;
     title?: string;
-    image_url?: string;
   }[];
   pagination?: {
     next?: unknown;
@@ -195,7 +208,7 @@ type TheHinduSearch = {
 };
 
 const params = new URLSearchParams({
-  "query": "https://www.thehindu.com",
+  "query": "https://www.thehindu.com/news/national/",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/thehindu/search?${params}`, {
@@ -216,7 +229,7 @@ POST https://api.piloterr.com/v2/thehindu/search
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://www.thehindu.com"}
+{"query": "https://www.thehindu.com/news/national/"}
 ```
 </details>
 
@@ -228,17 +241,20 @@ Example response from the API reference, abridged — real values depend on the 
 {
   "results": [
     {
-      "url": "https://www.thehindu.com/infographics/2026-12-03/disability-questions-in-indian-census-history-rpwd-act/index.html",
-      "title": "History of disability question in Indian census | World Disability Day 2026",
-      "image_url": "https://www.thehindu.com/incoming/71767777-heroimagejpeg"
+      "url": "https://www.thehindu.com/infographics/2026-12-23/tech-wrapped-2026-biggest-technology-updates-of-the-year/index.html",
+      "title": "Tech Wrapped 2026 — A year of many firsts and failures"
+    },
+    {
+      "url": "https://www.thehindu.com/infographics/2026-12-21/aqi-indian-cities-2026-cpcb-data-good-air-quality-index/index.html",
+      "title": "How many good air days did your city get in 2026?"
     }
   ],
   "pagination": {
     "next": null,
     "page": 1,
-    "per_page": 9,
-    "total_pages": 1,
-    "total_results": 9
+    "per_page": 20,
+    "total_pages": 2,
+    "total_results": 40
   }
 }
 ```
@@ -247,11 +263,10 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `results[]` | object[] |  |
+| `results[]` | object[] | Stories of the requested page, each with title, url and, when the page shows one, image_url. |
 | `results[].url` | string |  |
 | `results[].title` | string |  |
-| `results[].image_url` | string |  |
-| `pagination` | object |  |
+| `pagination` | object | page, per_page (stories returned), total_results and total_pages of the listing page read, and next (null). |
 | `pagination.next` | null |  |
 | `pagination.page` | integer |  |
 | `pagination.per_page` | integer |  |
@@ -285,7 +300,7 @@ Ready-to-run examples live in the [`examples/`](examples) folder. Each one reads
 - **No infrastructure** — no proxies, headless browsers or CAPTCHA solving to run yourself.
 - **Structured JSON** — stable, documented fields instead of brittle HTML selectors.
 - **Pay per request** — transparent credit cost per endpoint, failed requests are retried for you.
-- **One API key, hundreds of sources** — The Hindu plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library).
+- **One API key, hundreds of sources** — The Hindu plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=thehindu-scraper).
 - **Any language** — plain HTTPS + JSON, with examples for Python, TypeScript, cURL, PHP, C#, Go, Java, Ruby and Node.js.
 - **Run it over a list** — [Piloterr Dataflow](https://github.com/piloterr/dataflow) calls this API for every row of a CSV or a list, once or on a schedule, and returns the results as a file, an alert or a webhook.
 
@@ -301,11 +316,11 @@ No. Piloterr handles rendering, proxy rotation and retries on its side. You only
 
 ### How much does a request cost?
 
-Credits per call: `/v2/thehindu/article` **100**, `/v2/thehindu/search` **100**. See the [Piloterr website](https://www.piloterr.com) for plans.
+Credits per call: `/v2/thehindu/article` **100**, `/v2/thehindu/search` **100**. See the [Piloterr website](https://www.piloterr.com?utm_source=github&utm_medium=referral&utm_campaign=thehindu-scraper) for plans.
 
 ### What data does the The Hindu API return?
 
-Each endpoint returns structured JSON: **The Hindu Article** — `url`, `title`, `image_url`, `paragraphs`, `description`; **The Hindu Search** — `results[]`, `results[].url`, `results[].title`, `results[].image_url`, `pagination`, `pagination.next`.
+Each endpoint returns structured JSON: **The Hindu Article** — `url`, `title`, `authors`, `section`, `image_url`, `paragraphs`; **The Hindu Search** — `results[]`, `results[].url`, `results[].title`, `pagination`, `pagination.next`, `pagination.page`.
 
 ### How do I paginate The Hindu results?
 
@@ -344,20 +359,20 @@ Use Piloterr from your own language with a typed client:
 ## Support
 
 - 💬 Join the [Piloterr Discord](https://discord.gg/CFj3ph8aHU) to ask questions and share what you build.
-- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library).
-- 🔑 [Get your API key](https://app.piloterr.com).
+- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=thehindu-scraper).
+- 🔑 [Get your API key](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=thehindu-scraper).
 
 ---
 
 <p align="center">
-  <a href="https://www.piloterr.com">
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=thehindu-scraper">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.svg">
       <img src="images/logo.svg" alt="Piloterr" height="32">
     </picture>
   </a>
   <br>
-  <sub>Built by <a href="https://www.piloterr.com">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
+  <sub>Built by <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=thehindu-scraper">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
 </p>
 
 <sub>The Hindu is a trademark of its respective owner. This repository is not affiliated with or endorsed by The Hindu. Examples are released under the MIT license.</sub>
